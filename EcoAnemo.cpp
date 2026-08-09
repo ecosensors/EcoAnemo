@@ -7,6 +7,16 @@
 #include "Ecoanemo.h"
 #include "Arduino.h"
 
+
+
+Ecoanemo::Ecoanemo(int WindSpeedPin, int WindDirectionPin, bool dbg)
+{
+  // GENERAL
+  _debug = dbg;
+  _read_pin_wind_speed = WindSpeedPin;                 
+  _read_pin_wind_direction = WindDirectionPin;                 
+}
+
 void Ecoanemo::begin(){
   
   pinMode(_read_pin_wind_speed, INPUT_PULLUP);

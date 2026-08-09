@@ -12,7 +12,8 @@
 class Ecoanemo{
 
 	public:
-		Ecoanemo(int WindSpeedPin, int WindDirectionPin, bool dbg=false): _read_pin_wind_speed(WindSpeedPin), _read_pin_wind_direction(WindDirectionPin), _debug(dbg) {};
+		Ecoanemo(int WindSpeedPin, int WindDirectionPin, bool dbg=false);
+        //Ecoanemo(int WindSpeedPin, int WindDirectionPin, bool dbg=false): _read_pin_wind_speed(WindSpeedPin), _read_pin_wind_direction(WindDirectionPin), _debug(dbg) {};
         void begin();
         
         int WindDirectionOffset = 0;                    // 0 : the van is directed to the north
