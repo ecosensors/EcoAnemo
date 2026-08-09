@@ -8,21 +8,29 @@
 #include "Arduino.h"
 
 void Ecoanemo::begin(){
+  
   pinMode(_read_pin_wind_speed, INPUT_PULLUP);
   pinMode(_read_pin_wind_direction, INPUT_PULLUP);
   attachInterrupt(digitalPinToInterrupt(_read_pin_wind_speed), _isr_rotation, FALLING);
+
 }
 
 int Ecoanemo::get_windDirectionDegree()
 {
-  return get_windDirectionDegree(true);
+  return get_windDirectionDegree(true, false);
 }
 
-int Ecoanemo::get_windDirectionDegree(bool rounded)
+int Ecoanemo::get_windDirectionDegree(bool debug)
+{
+  return get_windDirectionDegree(true, debug);
+}
+
+int Ecoanemo::get_windDirectionDegree(bool rounded, bool debug)
 {
 
   int analogInput;
   int windDirection = 0;
+
   analogInput = analogRead(_read_pin_wind_direction);
   delay(10);
   analogInput = analogRead(_read_pin_wind_direction);       // Take twice the mesure is necessary
@@ -30,22 +38,25 @@ int Ecoanemo::get_windDirectionDegree(bool rounded)
   analogInput = 0;
   analogInput = analogRead(_read_pin_wind_direction);       // Take the measure
   
-  if(_debug)
+  if(debug)
   {
-    Serial.print(F("[DEBUG] analogInput: \t\t"));
+    Serial.print(F("AnalogInput: \t\t"));
     Serial.println(analogInput);
   }
 
 
   if (analogInput <= WDdirection[0])
-  {      // Minimum value
+  {      
+    // Minimum value
     windDirection = WDdirection[0 + 1];
   }
   
   if (analogInput >= WDdirection[17])
-  {     // Maximum value
+  {     
+    // Maximum value
     windDirection = WDdirection[17 + 1];
   }
+
   
   for (int i = 0; i < 18; i = i + 2)
   {
@@ -66,9 +77,9 @@ int Ecoanemo::get_windDirectionDegree(bool rounded)
     windDirection = windDirection - 360;
   }
 
-  if(_debug)
+  if(debug)
   {
-    Serial.print(F("[DEBUG] Wind Direction: \t"));
+    Serial.print(F("[Info] Degre: \t\t"));
     Serial.print(windDirection);
     Serial.println(F("°"));
   }
@@ -94,9 +105,9 @@ int Ecoanemo::get_windDirectionDegree(bool rounded)
     else
       windDirection = 360;
   
-    if(_debug)
+    if(debug)
     {
-      Serial.print(F("[DEBUG] Wind Direction rounded:\t"));
+      Serial.print(F("[Info] Degre rounded:\t"));
       Serial.print(windDirection);
       Serial.println(F("°"));
     }
@@ -110,7 +121,7 @@ int Ecoanemo::get_windDirectionDegree(bool rounded)
 /* To be inproved */
 void Ecoanemo::get_windDirectionCoord(int degree)
 {
-  Serial.print(F("[DEBUG] Cardinal: \t\t"));
+  Serial.print(F("[to be improved] Cardinal: \t"));
   if (degree < 22)
       Serial.println(F("N"));
     else if (degree < 67)
@@ -129,12 +140,18 @@ void Ecoanemo::get_windDirectionCoord(int degree)
       Serial.println(F("NW"));
     else
       Serial.println(F("N"));
+
+    
 }
   
 unsigned long Ecoanemo::Rotations;
 unsigned long Ecoanemo::ContactBounceTime;
 
-float Ecoanemo::get_windspeed()
+float Ecoanemo::get_windspeed(){
+  return get_windspeed(false);
+}
+
+float Ecoanemo::get_windspeed(bool debug)
 {
   /*
     // http://cactus.io/hookups/weather/anemometer/davis/hookup-arduino-to-davis-anemometer-wind-speed
@@ -153,27 +170,27 @@ float Ecoanemo::get_windspeed()
   int T = 3000;                   // the sample period
   Rotations = 0;                  // Set Rotations count to 0 ready for calculations
 
-  if(_debug){
-    Serial.print(F("[DEBUG] "));
-    Serial.print(F("Sample of period:\t"));
+  if(debug){
+    Serial.print(F("[Info] "));
+    Serial.print(F("Wait: "));
     Serial.print(T/1000);
-    Serial.println(F(" second"));
+    Serial.println(F(" second for the next interrupts"));
   }
 
   delay(T);                       // Now it's waiting for intterupts (See _isr_rotation())
 
-  if(_debug)
+  if(debug)
   {
-    Serial.print(F("[DEBUG] Rotations:\t\t"));
+    Serial.print(F("[Info] Rotations:\t"));
     Serial.println(Rotations);
   }
 
   windspeed = Rotations * (2.25/(T/1000));   //MPH
   windspeed = windspeed * 1.609;      // Covert miles per hour to km/h
 
-  if(_debug)
+  if(debug)
   {
-    Serial.print(F("[DEBUG] Speed:\t\t\t"));
+    Serial.print(F("[Info] Speed:\t\t"));
     Serial.print(windspeed);
     Serial.println(F(" km/h"));
   }

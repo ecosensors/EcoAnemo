@@ -17,10 +17,15 @@ class Ecoanemo{
         
         int WindDirectionOffset = 0;                    // 0 : the van is directed to the north
 
+
         int get_windDirectionDegree();
-        int get_windDirectionDegree(bool rounded);
+        int get_windDirectionDegree(bool debug);
+        int get_windDirectionDegree(bool rounded, bool debug);
         void get_windDirectionCoord(int degree);
+
         float get_windspeed();
+        float get_windspeed(bool debug);
+
         int WDdirection[18] {
     		// Analog value, direction direction (° degre)
     		0,    0,      // N
