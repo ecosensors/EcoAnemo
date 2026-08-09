@@ -82,14 +82,14 @@ void loop() {
 
   //anemo.get_windDirectionCoord(degree);
 
-  Serial.println(F("\r\nWIND SPEED"));
-  anemo.get_windspeed(true);
+  //Serial.println(F("\r\nWIND SPEED"));
+  //anemo.get_windspeed(true);
   
   expander.digitalWrite(led_p5, LOW); // Only needed with EcoBoard
   expander.digitalWrite(0, LOW);      // Only needed with EcoBoard
 
  
-  delay(1000);
+  delay(500);
   
 
 }
