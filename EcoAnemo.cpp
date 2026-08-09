@@ -11,6 +11,7 @@ void Ecoanemo::begin(){
   
   pinMode(_read_pin_wind_speed, INPUT_PULLUP);
   pinMode(_read_pin_wind_direction, INPUT_PULLUP);
+
   attachInterrupt(digitalPinToInterrupt(_read_pin_wind_speed), _isr_rotation, FALLING);
 
 }
@@ -31,10 +32,15 @@ int Ecoanemo::get_windDirectionDegree(bool rounded, bool debug)
   int analogInput;
   int windDirection = 0;
 
+  analogInput = 0;
+
   analogInput = analogRead(_read_pin_wind_direction);
   delay(10);
   analogInput = analogRead(_read_pin_wind_direction);       // Take twice the mesure is necessary
   delay(10);
+  analogInput = analogRead(_read_pin_wind_direction);       // Take twice the mesure is necessary
+  delay(10);
+  
   analogInput = 0;
   analogInput = analogRead(_read_pin_wind_direction);       // Take the measure
   
@@ -121,7 +127,7 @@ int Ecoanemo::get_windDirectionDegree(bool rounded, bool debug)
 /* To be inproved */
 void Ecoanemo::get_windDirectionCoord(int degree)
 {
-  Serial.print(F("[to be improved] Cardinal: \t"));
+  Serial.print(F("[Info] Cardinal: \t"));
   if (degree < 22)
       Serial.println(F("N"));
     else if (degree < 67)
@@ -133,7 +139,7 @@ void Ecoanemo::get_windDirectionCoord(int degree)
     else if (degree < 202)
       Serial.println(F("S"));
     else if (degree < 247)
-      Serial.println(F("SE"));
+      Serial.println(F("SW"));
     else if (degree < 292)
       Serial.println(F("W"));
     else if (degree < 337)

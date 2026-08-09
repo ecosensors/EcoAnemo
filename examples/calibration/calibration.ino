@@ -3,14 +3,14 @@
 const int analogResolution  = 12;       // 10 or 12
   
 /* Wind direction */
-const int pin_windDritection = 15;                  // (A1)
+const int pin_windDritection = 14;                  // (A1)
 /* Wind speed */
-const int pin_windSpeed = 14;                       // (A0)
+const int pin_windSpeed = 15;                       // (A0)
 
 Ecoanemo anemo(pin_windSpeed, pin_windDritection, true); // Last parameter: debug
 
 void setup() {
-  /*
+/*
    * There is no need to define the pinMode for the wind speed and direction,
    * because the pinMode is defined in the library (Ecoanemo::begin())
    */
@@ -23,7 +23,7 @@ void setup() {
   analogReference(AR_DEFAULT);                      // 3.3V
 
   Serial.print(F("[OK] Set analogResolution:"));
-  Serial.print(analogResolution);
+  Serial.println(analogResolution);
 
   Serial.print("[Info] Offset: "); Serial.println(anemo.WindDirectionOffset);
 
@@ -32,6 +32,7 @@ void setup() {
 
 void loop() {
   Serial.println(F("\r\nWIND DIRECTION"));
+  Serial.print("[Info] Offset: "); Serial.println(anemo.WindDirectionOffset);
   int degree = anemo.get_windDirectionDegree(true);
   Serial.print("Degree::"); Serial.println(degree);
 
