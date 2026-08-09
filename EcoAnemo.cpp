@@ -1,219 +1,98 @@
+#include <Ecoanemo.h>
+
+#include <Adafruit_PCF8574.h>   // Only needed with EcoBoard
+Adafruit_PCF8574 expander;      // Only needed with EcoBoard
+const int led_p5 = 5;
+
+const int analogResolution  = 12;       // 10 or 12
+
+/* Wind speed */
+const byte pin_windSpeed = 14;                       // (A0)
+/* Wind direction */
+const byte pin_windDritection = 15;                  // (A1)
+
+
+Ecoanemo anemo(pin_windSpeed, pin_windDritection, true); // Last parameter: debug
+
+void setup() {
 /*
-* EcoSensors
-* Library is distributed  WITHOUT WARRANTY
-* 
-*/
+   * There is no need to define the pinMode for the wind speed and direction,
+   * because the pinMode is defined in the library (Ecoanemo::begin())
+   */
+  Serial.begin(9600);
+  anemo.begin();
+  delay(8000);                                      // Wait for the terminal
 
-#include "Ecoanemo.h"
-#include "Arduino.h"
+  // set
+  Serial.println(F("[OK] analog reference"));
+  analogReference(AR_DEFAULT);                      // 3.3V
 
-void Ecoanemo::begin(){
+  Serial.print(F("[OK] Set analogResolution: "));
+  analogReadResolution(analogResolution);
+  Serial.println(analogResolution);
+
+  //Only needed with EcoBoard
+  Serial.println(F("\r\n# PCF8574"));
+  expander.begin(0x27);
+  expander.pinMode(0, OUTPUT);
+  expander.pinMode(1, OUTPUT);
+  expander.pinMode(2, OUTPUT);
+  expander.pinMode(3, OUTPUT);
+  expander.pinMode(4, OUTPUT);
+  expander.pinMode(5, OUTPUT);
+  expander.pinMode(6, OUTPUT);
+  for (int p = 1; p < 7; p++) {
+    expander.digitalWrite(p, LOW);
+    delay(50);
+    //delayMicroseconds(50000);
+    Serial.print(F("\tP")); Serial.print(p); Serial.print(F(":"));
+    Serial.println(expander.digitalRead(p) ? "HIGH" : "LOW");
+    delay(50);
+    //delayMicroseconds(50000);
+  }
+
+  // Flash the LED
+  expander.digitalWrite(led_p5, LOW);
+  delay(100);
+  expander.digitalWrite(led_p5, HIGH);
+  delay(100);
+  expander.digitalWrite(led_p5, LOW);
+  delay(100);
+  expander.digitalWrite(led_p5, HIGH);
+  delay(100);
+  expander.digitalWrite(led_p5, LOW);
+  delay(100);
+    expander.digitalWrite(led_p5, HIGH);
+  delay(100);
+
+
+  Serial.print("[Info] Offset: "); Serial.println(anemo.WindDirectionOffset);
+
+  Serial.println(F("\r\n# Start"));
   
-  pinMode(_read_pin_wind_speed, INPUT_PULLUP);
-  pinMode(_read_pin_wind_direction, INPUT_PULLUP);
-
-  attachInterrupt(digitalPinToInterrupt(_read_pin_wind_speed), _isr_rotation, FALLING);
-
 }
 
-int Ecoanemo::get_windDirectionDegree()
-{
-  return get_windDirectionDegree(true, false);
-}
-
-int Ecoanemo::get_windDirectionDegree(bool debug)
-{
-  return get_windDirectionDegree(true, debug);
-}
-
-int Ecoanemo::get_windDirectionDegree(bool rounded, bool debug)
-{
-
-  int analogInput;
-  int windDirection = 0;
-
-  analogInput = 0;
-
-  analogInput = analogRead(_read_pin_wind_direction);
-  delay(10);
-  analogInput = analogRead(_read_pin_wind_direction);       // Take twice the mesure is necessary
-  delay(10);
-  analogInput = analogRead(_read_pin_wind_direction);       // Take twice the mesure is necessary
-  delay(10);
+void loop() {
   
-  analogInput = 0;
-  analogInput = analogRead(_read_pin_wind_direction);       // Take the measure
+  expander.digitalWrite(led_p5, HIGH);  // Only needed with EcoBoard
+  expander.digitalWrite(0, HIGH);       // Only needed with EcoBoard
+  delay(1000);
+
+  Serial.println(F("\r\nWIND DIRECTION"));
+  Serial.print("[Info] Offset: "); Serial.println(anemo.WindDirectionOffset);
+  int degree = anemo.get_windDirectionDegree(true);
+  //Serial.print("Degree:"); Serial.println(degree);
+
+  //anemo.get_windDirectionCoord(degree);
+
+  Serial.println(F("\r\nWIND SPEED"));
+  anemo.get_windspeed(true);
   
-  if(debug)
-  {
-    Serial.print(F("AnalogInput: \t\t"));
-    Serial.println(analogInput);
-  }
+  expander.digitalWrite(led_p5, LOW); // Only needed with EcoBoard
+  expander.digitalWrite(0, LOW);      // Only needed with EcoBoard
 
-
-  if (analogInput <= WDdirection[0])
-  {      
-    // Minimum value
-    windDirection = WDdirection[0 + 1];
-  }
+ 
+  delay(1000);
   
-  if (analogInput >= WDdirection[17])
-  {     
-    // Maximum value
-    windDirection = WDdirection[17 + 1];
-  }
-
-  
-  for (int i = 0; i < 18; i = i + 2)
-  {
-    if ((analogInput >= WDdirection[i]) && (analogInput <= WDdirection[i + 2]))
-    {
-
-      float numerateur = analogInput - WDdirection[i];
-      float denominateur = WDdirection[i + 2] - WDdirection[i];
-      windDirection = WDdirection[i + 1] - ((WDdirection[i + 1] - WDdirection[i + 3]) * (numerateur / denominateur));
-
-      break;
-    }
-  }
-
-  windDirection = windDirection + WindDirectionOffset;
-
-  if (windDirection > 360){
-    windDirection = windDirection - 360;
-  }
-
-  if(debug)
-  {
-    Serial.print(F("[Info] Degre: \t\t"));
-    Serial.print(windDirection);
-    Serial.println(F("°"));
-  }
-
-  if(rounded)
-  {
-    if (windDirection < 22)
-      windDirection = 0;          // N
-    else if (windDirection < 67)
-      windDirection = 45;         // NE
-    else if (windDirection < 112)
-      windDirection = 90;         // E
-    else if (windDirection < 157)
-      windDirection = 135;        // SE
-    else if (windDirection < 202)
-      windDirection = 180;        // S
-    else if (windDirection < 247)
-      windDirection = 225;        // SW
-    else if (windDirection < 292)
-      windDirection = 270;        // W
-    else if (windDirection < 337)
-      windDirection = 315;        // NW
-    else
-      windDirection = 360;
-  
-    if(debug)
-    {
-      Serial.print(F("[Info] Degre rounded:\t"));
-      Serial.print(windDirection);
-      Serial.println(F("°"));
-    }
-
-  }
-
-  return windDirection;
 
 }
-
-/* To be inproved */
-void Ecoanemo::get_windDirectionCoord(int degree)
-{
-  Serial.print(F("[Info] Cardinal: \t"));
-  if (degree < 22)
-      Serial.println(F("N"));
-    else if (degree < 67)
-      Serial.println(F("NE"));
-    else if (degree < 112)
-      Serial.println(F("E"));
-    else if (degree < 157)
-      Serial.println(F("SE"));
-    else if (degree < 202)
-      Serial.println(F("S"));
-    else if (degree < 247)
-      Serial.println(F("SW"));
-    else if (degree < 292)
-      Serial.println(F("W"));
-    else if (degree < 337)
-      Serial.println(F("NW"));
-    else
-      Serial.println(F("N"));
-
-    
-}
-  
-unsigned long Ecoanemo::Rotations;
-unsigned long Ecoanemo::ContactBounceTime;
-
-float Ecoanemo::get_windspeed(){
-  return get_windspeed(false);
-}
-
-float Ecoanemo::get_windspeed(bool debug)
-{
-  /*
-    // http://cactus.io/hookups/weather/anemometer/davis/hookup-arduino-to-davis-anemometer-wind-speed
-
-    Using the formula V = P(2.25/T) we can calculate the speed in miles per hour.
-    V is speed in miles per hour
-    P is number of pulses per sample period
-    T is the sample period in seconds
-
-    Convert to mp/h using the formula V=P(2.25/T)
-    V = P(2.25/T/1000) = P * 0.75 // assuming that T is egal to 3000ms but it must be in second
-  */
-
-  float windspeed;
-
-  int T = 3000;                   // the sample period
-  Rotations = 0;                  // Set Rotations count to 0 ready for calculations
-
-  if(debug){
-    Serial.print(F("[Info] "));
-    Serial.print(F("Wait: "));
-    Serial.print(T/1000);
-    Serial.println(F(" second for the next interrupts"));
-  }
-
-  delay(T);                       // Now it's waiting for intterupts (See _isr_rotation())
-
-  if(debug)
-  {
-    Serial.print(F("[Info] Rotations:\t"));
-    Serial.println(Rotations);
-  }
-
-  windspeed = Rotations * (2.25/(T/1000));   //MPH
-  windspeed = windspeed * 1.609;      // Covert miles per hour to km/h
-
-  if(debug)
-  {
-    Serial.print(F("[Info] Speed:\t\t"));
-    Serial.print(windspeed);
-    Serial.println(F(" km/h"));
-  }
-
-  return windspeed;
-
-}
-
-/*
-* This is the function that the interrupt calls to increment the rotation count
-* (ISR for Interrupt Service Routine)
-*/
-void Ecoanemo::_isr_rotation(){
-  if ((millis() - ContactBounceTime) > 15 ) { // debounce the switch contact.
-    Rotations++;
-    ContactBounceTime = millis();
-  }
-}
-
-
