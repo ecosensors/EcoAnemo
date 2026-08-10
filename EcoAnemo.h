@@ -30,8 +30,8 @@ class Ecoanemo{
         int WDdirection[18] {
     		// Analog value, direction direction (° degre)
     		0,    0,      // N
-    		7,  45,     // NE
-    		9,  90,     // E
+    		9,  45,     // NE
+    		11,  90,     // E
     		12,  135,   // ES
     		13,  180,   // S
     		14,  225,   // SW

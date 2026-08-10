@@ -43,7 +43,7 @@ int Ecoanemo::get_windDirectionDegree(bool rounded, bool debug)
 
   //analogInput = analogRead(_read_pin_wind_direction);
   
-  int analogInput= analogRead(_read_pin_wind_direction);
+  long analogInput= 0;
 
   
   //float analogValue = analogRead(_read_pin_wind_direction);
@@ -51,6 +51,7 @@ int Ecoanemo::get_windDirectionDegree(bool rounded, bool debug)
   //analogValue = 0;               //Ignore the two first reading
 
   // Raed 20 time the analog value and keep the average value
+  
   byte nb_loop = 20;
   for (int o = 0; o < nb_loop; o++)
   {
@@ -62,6 +63,7 @@ int Ecoanemo::get_windDirectionDegree(bool rounded, bool debug)
   }
 
   analogInput = analogInput / nb_loop;          // Calculate the average
+  
   
 
 
